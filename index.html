@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biométrie Comportementale — Frappe au Clavier</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --bg2: #ffffff;
+  --bg3: #e8eeff;
+  --border: rgba(79,120,220,0.15);
+  --border2: rgba(79,120,220,0.3);
+  --blue: #3b6fd4;
+  --blue2: #2952b3;
+  --purple: #7c5cbf;
+  --purple2: #5e3fa3;
+  --green: #1a9e60;
+  --red: #d63648;
+  --amber: #c47d10;
+  --text: #1a2240;
+  --text2: #4a5b8a;
+  --text3: #8899bb;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79,120,220,0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,120,220,0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* HEADER */
+header { text-align: center; margin-bottom: 2.5rem; padding: 2rem 0 1.5rem; }
+.expose-label {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--blue);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 4px 14px;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+}
+header h1 {
+  font-family: var(--sans);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.15;
+  background: linear-gradient(135deg, var(--blue2) 0%, var(--purple2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.6rem;
+}
+header h1 span { display: block; font-size: 1.1rem; font-weight: 400; color: var(--text2); -webkit-text-fill-color: var(--text2); }
+.algo-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 1.2rem; }
+.pill {
+  font-size: 11px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  border: 1px solid;
+}
+.pill-dtw { background: rgba(59,111,212,0.08); border-color: rgba(59,111,212,0.35); color: var(--blue2); }
+.pill-hmm { background: rgba(124,92,191,0.08); border-color: rgba(124,92,191,0.35); color: var(--purple2); }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  background: var(--bg2);
+}
+.tab-btn {
+  flex: 1;
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--text2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+  border-right: 1px solid var(--border);
+}
+.tab-btn:last-child { border-right: none; }
+.tab-btn.active { background: rgba(59,111,212,0.1); color: var(--blue2); }
+.tab-btn:hover:not(.active) { background: rgba(59,111,212,0.05); color: var(--text); }
+
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* CARD */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.4rem;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(59,111,212,0.08);
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(59,111,212,0.25), transparent);
+}
+.card-title {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 0.9rem;
+  font-weight: 500;
+}
+
+/* PHRASE DISPLAY */
+.target-phrase {
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  padding: 14px 18px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.9rem;
+  min-height: 54px;
+  line-height: 1.5;
+}
+.typed-ok { color: var(--blue2); }
+.typed-err { color: var(--red); text-decoration: underline; }
+.cursor-blink { color: var(--blue); animation: blink 1s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.remaining { color: var(--text3); }
+
+/* INPUT */
+.key-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--text);
+  letter-spacing: 0.08em;
+  resize: none;
+  height: 54px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.key-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(79,143,255,0.12); }
+.key-input:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* METRICS ROW */
+.metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 0.9rem; }
+.metric {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.metric-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.metric-val { font-size: 22px; font-weight: 700; color: var(--text); }
+.metric-unit { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* STEPS */
+.steps-row { display: flex; gap: 8px; margin-bottom: 1.2rem; }
+.step {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  background: var(--bg2);
+  transition: all 0.25s;
+}
+.step.active { border-color: var(--blue); color: var(--blue2); background: rgba(59,111,212,0.08); }
+.step.done { border-color: var(--green); color: var(--green); background: rgba(26,158,96,0.07); }
+
+/* CANVAS */
+canvas { display: block; width: 100%; border-radius: 8px; }
+.canvas-wrap {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 0.5rem;
+}
+
+/* BUTTONS */
+.btn-row { display: flex; gap: 8px; margin-top: 0.9rem; flex-wrap: wrap; }
+.btn {
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid;
+  transition: all 0.15s;
+  letter-spacing: 0.05em;
+}
+.btn-reset { background: rgba(255,94,109,0.1); color: var(--red); border-color: rgba(255,94,109,0.35); }
+.btn-reset:hover { background: rgba(255,94,109,0.18); }
+.btn-auth { background: rgba(79,143,255,0.12); color: var(--blue2); border-color: rgba(79,143,255,0.4); }
+.btn-auth:hover { background: rgba(79,143,255,0.2); }
+
+/* RESULT BOX */
+.result-box {
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-top: 1rem;
+  border: 1px solid;
+  animation: fadeIn 0.3s ease;
+}
+.result-box.success { background: rgba(26,158,96,0.07); border-color: rgba(26,158,96,0.3); }
+.result-box.danger { background: rgba(214,54,72,0.07); border-color: rgba(214,54,72,0.3); }
+.result-box.info { background: rgba(59,111,212,0.07); border-color: rgba(59,111,212,0.25); }
+.result-title { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+.result-title.success { color: var(--green); }
+.result-title.danger { color: var(--red); }
+.result-title.info { color: var(--blue2); }
+.result-detail { font-size: 11px; color: var(--text2); line-height: 1.6; }
+
+/* ALGO SCORES */
+.algo-block { margin-top: 0.75rem; }
+.algo-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.algo-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tag-dtw { background: rgba(59,111,212,0.1); color: var(--blue2); border: 1px solid rgba(59,111,212,0.3); }
+.tag-hmm { background: rgba(124,92,191,0.1); color: var(--purple2); border: 1px solid rgba(124,92,191,0.3); }
+.algo-desc { font-size: 11px; color: var(--text2); }
+.score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+.score-lbl { font-size: 11px; color: var(--text2); width: 130px; flex-shrink: 0; }
+.score-bar-outer { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.score-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+.score-num { font-size: 12px; font-weight: 500; min-width: 36px; text-align: right; color: var(--text); }
+
+.divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+.fusion-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.fusion-bar-outer { height: 10px; background: var(--bg3); border-radius: 5px; overflow: hidden; }
+.fusion-bar { height: 100%; border-radius: 5px; transition: width 0.6s ease, background 0.4s; }
+.fusion-nums { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--text3); }
+.fusion-center { font-size: 15px; font-weight: 700; color: var(--text); }
+
+/* LOG */
+.log {
+  font-size: 11px;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 90px;
+  overflow-y: auto;
+  line-height: 1.8;
+  margin-top: 0.8rem;
+}
+.log-t { color: var(--blue); margin-right: 6px; }
+
+/* EXPLAIN PANEL */
+.explain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 600px) { .explain-grid { grid-template-columns: 1fr; } }
+
+.code-block {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--blue2);
+  margin: 0.6rem 0;
+  line-height: 1.7;
+}
+.c-purple { color: var(--purple2); }
+.c-green { color: var(--green); }
+.c-amber { color: var(--amber); }
+
+.states-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0.6rem 0; }
+.state-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+}
+.state-dot { width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 6px; }
+
+.param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0.6rem 0; }
+.param-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.param-name { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.param-val { font-size: 13px; color: var(--purple2); }
+
+p.desc { font-size: 12px; color: var(--text2); line-height: 1.75; margin-bottom: 0.6rem; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="expose-label">Exposé 3 · Biométrie comportementale</div>
+    <h1>Reconnaissance Biométrique<span>Authentification par frappe au clavier</span></h1>
+    <div class="algo-pills">
+      <span class="pill pill-dtw">DTW — Dynamic Time Warping</span>
+      <span class="pill pill-hmm">HMM — Hidden Markov Model</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('enroll')">① Enrôlement</button>
+    <button class="tab-btn" onclick="switchTab('auth')">② Authentification</button>
+    <button class="tab-btn" onclick="switchTab('explain')">③ Algorithmes</button>
+  </div>
+
+  <!-- ══════════════════════ ENROLL ══════════════════════ -->
+  <div id="panel-enroll" class="panel active">
+    <div class="steps-row">
+      <div class="step active" id="step-0">Essai 1 / 3</div>
+      <div class="step" id="step-1">Essai 2 / 3</div>
+      <div class="step" id="step-2">Essai 3 / 3</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Phrase cible à saisir</div>
+      <div class="target-phrase" id="e-disp">
+        <span class="remaining">authentification biometrique</span>
+      </div>
+      <textarea class="key-input" id="e-input" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tapez la phrase ici..."></textarea>
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-lbl">Vitesse</div>
+          <div class="metric-val" id="e-wpm">0</div>
+          <div class="metric-unit">mots / min</div>
+        </div>
+        <div class="metric">
+          <div class="metric-lbl">Erreurs</div>
+          <div class="metric-val" id="e-err">0</div>
+          <div class="metric-unit">corrections</div>
+        </div>
+        <div class="metric">
+          <div class="metric-lbl">Touches</div>
+          <div class="metric-val" id="e-keys">0</div>
+          <div class="metric-unit">enregistrées</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Séquence temporelle — hold time (ms)</div>
+      <div class="canvas-wrap">
+        <canvas id="e-chart" height="90"></canvas>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px">Bleu = essai actuel · Violet = essai précédent</div>
+    </div>
+
+    <div class="log" id="e-log">
+      <span class="log-t">[init]</span>Prêt. Tapez "authentification biometrique" exactement 3 fois pour créer votre profil biométrique.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-reset" onclick="resetEnroll()">↺ Recommencer</button>
+    </div>
+
+    <div id="e-result"></div>
+  </div>
+
+  <!-- ══════════════════════ AUTH ══════════════════════ -->
+  <div id="panel-auth" class="panel">
+
+    <div id="no-profile" class="result-box info" style="margin-bottom:1rem">
+      <div class="result-title info">Profil manquant</div>
+      <div class="result-detail">Complétez d'abord l'enrôlement (onglet ①) avant de tester l'authentification.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Vérification d'identité</div>
+      <div class="target-phrase" id="a-disp">
+        <span class="remaining">authentification biometrique</span>
+      </div>
+      <textarea class="key-input" id="a-input" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Retapez la même phrase..." disabled></textarea>
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-lbl">Vitesse</div>
+          <div class="metric-val" id="a-wpm">0</div>
+          <div class="metric-unit">mots / min</div>
+        </div>
+        <div class="metric">
+          <div class="metric-lbl">Variabilité</div>
+          <div class="metric-val" id="a-var">—</div>
+          <div class="metric-unit">écart-type ms</div>
+        </div>
+        <div class="metric">
+          <div class="metric-lbl">Progression</div>
+          <div class="metric-val" id="a-prog">0%</div>
+          <div class="metric-unit">complété</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="score-card" style="display:none">
+      <div class="card-title">Scores algorithmiques temps réel</div>
+
+      <div class="algo-block">
+        <div class="algo-header">
+          <span class="algo-tag tag-dtw">DTW</span>
+          <span class="algo-desc">Distance temporelle normalisée</span>
+        </div>
+        <div class="score-row">
+          <div class="score-lbl">Similarité globale</div>
+          <div class="score-bar-outer"><div class="score-bar" id="sb-dtw" style="width:0%;background:var(--blue)"></div></div>
+          <div class="score-num" id="sv-dtw">0%</div>
+        </div>
+        <div class="score-row">
+          <div class="score-lbl">Hold time</div>
+          <div class="score-bar-outer"><div class="score-bar" id="sb-hold" style="width:0%;background:#5ca8ff"></div></div>
+          <div class="score-num" id="sv-hold">0%</div>
+        </div>
+        <div class="score-row">
+          <div class="score-lbl">Flight time</div>
+          <div class="score-bar-outer"><div class="score-bar" id="sb-flt" style="width:0%;background:#85c5ff"></div></div>
+          <div class="score-num" id="sv-flt">0%</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="algo-block">
+        <div class="algo-header">
+          <span class="algo-tag tag-hmm">HMM</span>
+          <span class="algo-desc">Probabilité d'émission</span>
+        </div>
+        <div class="score-row">
+          <div class="score-lbl">Log-vraisemblance</div>
+          <div class="score-bar-outer"><div class="score-bar" id="sb-hmm" style="width:0%;background:var(--purple)"></div></div>
+          <div class="score-num" id="sv-hmm">0%</div>
+        </div>
+        <div class="score-row">
+          <div class="score-lbl">État courant</div>
+          <div class="score-bar-outer"><div class="score-bar" id="sb-state" style="width:0%;background:#b09fff"></div></div>
+          <div class="score-num" id="sv-state">—</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="fusion-label">Score de fusion pondéré — 0.6 × DTW + 0.4 × HMM</div>
+      <div class="fusion-bar-outer">
+        <div class="fusion-bar" id="fusion-bar" style="width:0%"></div>
+      </div>
+      <div class="fusion-nums">
+        <span>0%</span>
+        <span class="fusion-center" id="fusion-val">0%</span>
+        <span>100%</span>
+      </div>
+    </div>
+
+    <div id="a-result"></div>
+  </div>
+
+  <!-- ══════════════════════ EXPLAIN ══════════════════════ -->
+  <div id="panel-explain" class="panel">
+
+    <!-- DTW -->
+    <div class="card">
+      <div class="algo-header">
+        <span class="algo-tag tag-dtw" style="font-size:12px;padding:5px 14px">DTW</span>
+        <span style="font-family:var(--sans);font-size:17px;font-weight:700;color:var(--text)">Dynamic Time Warping</span>
+      </div>
+      <p class="desc">
+        Le DTW mesure la similarité entre deux séquences temporelles en autorisant un alignement élastique dans le temps. Une frappe légèrement plus lente ou rapide reste reconnue comme correspondante grâce au chemin optimal calculé dans la matrice de coût.
+      </p>
+      <div class="card-title">Récurrence de calcul</div>
+      <div class="code-block">
+        DTW(i,j) = <span class="c-amber">d(i,j)</span> + <span class="c-green">min</span>(<br>
+        &nbsp;&nbsp;DTW(i-1, j),<br>
+        &nbsp;&nbsp;DTW(i, j-1),<br>
+        &nbsp;&nbsp;DTW(i-1, j-1)<br>
+        )
+      </div>
+      <div class="card-title" style="margin-top:1rem">Matrice d'alignement (simulation)</div>
+      <div class="canvas-wrap">
+        <canvas id="dtw-canvas" height="130"></canvas>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:8px;font-size:10px;color:var(--text3)">
+        <span>■ Bleu foncé = faible distance</span>
+        <span style="color:var(--red)">─ Chemin optimal (Viterbi-like)</span>
+      </div>
+    </div>
+
+    <!-- HMM -->
+    <div class="card">
+      <div class="algo-header">
+        <span class="algo-tag tag-hmm" style="font-size:12px;padding:5px 14px">HMM</span>
+        <span style="font-family:var(--sans);font-size:17px;font-weight:700;color:var(--text)">Hidden Markov Model</span>
+      </div>
+      <p class="desc">
+        Le HMM modélise les transitions entre états cachés (lent / normal / rapide) en observant les délais inter-touches. L'algorithme de Viterbi détermine la séquence d'états la plus probable, et la vraisemblance est comparée au profil de référence enregistré.
+      </p>
+
+      <div class="explain-grid">
+        <div>
+          <div class="card-title">États cachés</div>
+          <div class="states-grid">
+            <div class="state-card">
+              <div class="state-dot" style="background:var(--blue)"></div>
+              <div style="font-size:11px;color:var(--blue2)">Lent</div>
+              <div style="font-size:10px;color:var(--text3)">&gt; 200 ms</div>
+            </div>
+            <div class="state-card">
+              <div class="state-dot" style="background:var(--purple)"></div>
+              <div style="font-size:11px;color:var(--purple2)">Normal</div>
+              <div style="font-size:10px;color:var(--text3)">100–200 ms</div>
+            </div>
+            <div class="state-card">
+              <div class="state-dot" style="background:var(--green)"></div>
+              <div style="font-size:11px;color:var(--green)">Rapide</div>
+              <div style="font-size:10px;color:var(--text3)">&lt; 100 ms</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card-title">Paramètres λ = (A, B, π)</div>
+          <div class="param-grid">
+            <div class="param-item">
+              <div class="param-name">A</div>
+              <div class="param-val">Transitions</div>
+            </div>
+            <div class="param-item">
+              <div class="param-name">B</div>
+              <div class="param-val">Émissions</div>
+            </div>
+            <div class="param-item" style="grid-column:1/-1">
+              <div class="param-name">π</div>
+              <div class="param-val">[0.2, 0.6, 0.2]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-top:1rem">Chaîne de Markov — diagramme d'états</div>
+      <div class="canvas-wrap">
+        <canvas id="hmm-canvas" height="130"></canvas>
+      </div>
+    </div>
+
+    <!-- FUSION -->
+    <div class="card">
+      <div class="card-title">Fusion des scores</div>
+      <p class="desc">Les deux scores sont combinés par une pondération adaptative. Le DTW capture les variations de rythme global, le HMM capture les transitions probabilistes entre phases de frappe.</p>
+      <div class="code-block">
+        <span class="c-green">Score_final</span> = <span class="c-amber">0.6</span> × Score_DTW + <span class="c-purple">0.4</span> × Score_HMM<br>
+        <span style="color:var(--text3)">// Seuil d'acceptation : ≥ 65%</span>
+      </div>
+      <div class="explain-grid" style="margin-top:0.8rem">
+        <div class="state-card" style="padding:14px">
+          <div style="font-size:20px;font-weight:700;color:var(--green)">≥ 65%</div>
+          <div style="font-size:11px;color:var(--green);margin-top:4px">✓ Accès accordé</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px">Profil biométrique reconnu</div>
+        </div>
+        <div class="state-card" style="padding:14px">
+          <div style="font-size:20px;font-weight:700;color:var(--red)">&lt; 65%</div>
+          <div style="font-size:11px;color:var(--red);margin-top:4px">✗ Accès refusé</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px">Frappe non correspondante</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const TARGET = "authentification biometrique";
+const enrollSessions = [];
+let curSession = { events: [], start: null, errors: 0 };
+let authSession = { events: [], start: null };
+let enrollDone = false;
+let step = 0;
+
+// ─── TAB ───────────────────────────────────────────────
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['enroll','auth','explain'][i] === t);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  if (t === 'auth') initAuth();
+  if (t === 'explain') { drawDTW(); drawHMM(); }
+}
+
+// ─── LOG ────────────────────────────────────────────────
+function addLog(id, msg) {
+  const el = document.getElementById(id);
+  const t = new Date();
+  const ts = String(t.getMinutes()).padStart(2,'0') + ':' + String(t.getSeconds()).padStart(2,'0');
+  el.insertAdjacentHTML('beforeend', `<br><span class="log-t">[${ts}]</span>${msg}`);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ─── PHRASE DISPLAY ──────────────────────────────────────
+function updateDisplay(val, dispId) {
+  const el = document.getElementById(dispId);
+  let html = '';
+  for (let i = 0; i < TARGET.length; i++) {
+    if (i < val.length) {
+      if (val[i] === TARGET[i]) html += `<span class="typed-ok">${TARGET[i]}</span>`;
+      else html += `<span class="typed-err">${val[i]}</span>`;
+    } else if (i === val.length) {
+      html += `<span class="cursor-blink">|</span><span class="remaining">${TARGET.slice(i)}</span>`;
+      break;
+    }
+  }
+  if (val.length >= TARGET.length) html += `<span class="cursor-blink">|</span>`;
+  el.innerHTML = html;
+}
+
+// ─── ENROLL INPUT ────────────────────────────────────────
+const eInput = document.getElementById('e-input');
+const eKD = {};
+eInput.addEventListener('keydown', e => { eKD[e.key] = performance.now(); });
+eInput.addEventListener('keyup', e => {
+  if (!curSession.start) curSession.start = performance.now();
+  const hold = eKD[e.key] ? Math.round(performance.now() - eKD[e.key]) : 80;
+  const prev = curSession.events.slice(-1)[0];
+  const flight = prev ? Math.max(0, Math.round((eKD[e.key] || performance.now()) - prev.upTime)) : 0;
+  curSession.events.push({ key: e.key, hold, flight, upTime: performance.now() });
+  updateEnrollMetrics();
+  drawEnrollChart();
+});
+eInput.addEventListener('input', e => {
+  const v = e.target.value;
+  updateDisplay(v, 'e-disp');
+  if (e.inputType === 'deleteContentBackward') {
+    curSession.errors++;
+    document.getElementById('e-err').textContent = curSession.errors;
+  }
+  if (v === TARGET) completeStep();
+});
+
+function updateEnrollMetrics() {
+  const ev = curSession.events;
+  if (!ev.length || !curSession.start) return;
+  const mins = (performance.now() - curSession.start) / 60000;
+  const words = eInput.value.trim().split(/\s+/).length;
+  document.getElementById('e-wpm').textContent = Math.round(words / (mins || 0.01));
+  document.getElementById('e-keys').textContent = ev.length;
+}
+
+function completeStep() {
+  enrollSessions.push([...curSession.events]);
+  const stepEl = document.getElementById('step-' + step);
+  stepEl.classList.remove('active');
+  stepEl.classList.add('done');
+  stepEl.textContent = '✓ Essai ' + (step + 1) + ' / 3';
+  step++;
+  if (step < 3) {
+    document.getElementById('step-' + step).classList.add('active');
+    addLog('e-log', `Essai ${step}/3 enregistré. Retapez la phrase.`);
+    eInput.value = '';
+    curSession = { events: [], start: null, errors: 0 };
+    document.getElementById('e-err').textContent = '0';
+    document.getElementById('e-keys').textContent = '0';
+    document.getElementById('e-wpm').textContent = '0';
+    updateDisplay('', 'e-disp');
+  } else {
+    enrollDone = true;
+    eInput.disabled = true;
+    addLog('e-log', 'Profil biométrique créé avec succès (3 essais).');
+    document.getElementById('e-result').innerHTML = `
+      <div class="result-box success">
+        <div class="result-title success">✓ Enrôlement réussi</div>
+        <div class="result-detail">Profil créé à partir de 3 séquences de frappe. Passez à l'onglet ② Authentification.</div>
+      </div>`;
+  }
+}
+
+function resetEnroll() {
+  enrollSessions.length = 0;
+  curSession = { events: [], start: null, errors: 0 };
+  step = 0; enrollDone = false;
+  eInput.value = ''; eInput.disabled = false;
+  ['step-0','step-1','step-2'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'step' + (i===0?' active':'');
+    el.textContent = `Essai ${i+1} / 3`;
+  });
+  ['e-wpm','e-err','e-keys'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('e-result').innerHTML = '';
+  updateDisplay('', 'e-disp');
+  clearCanvas('e-chart');
+  addLog('e-log', 'Réinitialisé. Prêt pour un nouveau profil.');
+
+  // Reset complet de l'onglet Authentification
+  authSession = {events:[], start:null};
+  aInput.value = '';
+  aInput.disabled = true;
+  updateDisplay('', 'a-disp');
+  ['a-prog','a-wpm'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('a-var').textContent = '—';
+  document.getElementById('a-result').innerHTML = '';
+  ['sb-dtw','sb-hold','sb-flt','sb-hmm','sb-state','fusion-bar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.width = '0%';
+  });
+  ['sv-dtw','sv-hold','sv-flt','sv-hmm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '0%';
+  });
+  const svState = document.getElementById('sv-state');
+  if (svState) svState.textContent = '—';
+  document.getElementById('fusion-val').textContent = '0%';
+  document.getElementById('score-card').style.display = 'none';
+  document.getElementById('no-profile').style.display = 'block';
+}
+
+// ─── ENROLL CHART ────────────────────────────────────────
+function clearCanvas(id) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+
+function drawEnrollChart() {
+  const c = document.getElementById('e-chart');
+  c.width = c.offsetWidth || 700;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const ev = curSession.events.filter(k => k.key.length===1||k.key===' ');
+  if (ev.length < 2) return;
+  const H = c.height, W = c.width;
+  const holds = ev.map(e=>e.hold);
+  const maxH = Math.max(...holds, 200);
+  const step = W / (ev.length - 1 || 1);
+
+  // Previous session ghost
+  if (enrollSessions.length > 0) {
+    const prev = enrollSessions[enrollSessions.length-1].filter(k=>k.key.length===1||k.key===' ');
+    if (prev.length >= 2) {
+      const ps = W / (prev.length-1||1);
+      ctx.beginPath(); ctx.strokeStyle='rgba(124,92,191,0.3)'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+      prev.forEach((e,i)=>{ const x=i*ps,y=H-(e.hold/maxH)*(H-20)-10; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+
+  // Fill area
+  ctx.beginPath();
+  ev.forEach((e,i)=>{ const x=i*step,y=H-(e.hold/maxH)*(H-20)-10; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.lineTo((ev.length-1)*step, H); ctx.lineTo(0, H); ctx.closePath();
+  ctx.fillStyle='rgba(59,111,212,0.07)'; ctx.fill();
+
+  // Line
+  ctx.beginPath(); ctx.strokeStyle='#3b6fd4'; ctx.lineWidth=2;
+  ev.forEach((e,i)=>{ const x=i*step,y=H-(e.hold/maxH)*(H-20)-10; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+
+  // Dots
+  ev.forEach((e,i)=>{
+    const x=i*step,y=H-(e.hold/maxH)*(H-20)-10;
+    ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fillStyle='#3b6fd4'; ctx.fill();
+  });
+}
+
+// ─── AUTH ────────────────────────────────────────────────
+function initAuth() {
+  const noP = document.getElementById('no-profile');
+  const inp = document.getElementById('a-input');
+  noP.style.display = enrollDone ? 'none' : 'block';
+  inp.disabled = !enrollDone;
+}
+
+const aInput = document.getElementById('a-input');
+const aKD = {};
+aInput.addEventListener('keydown', e => { aKD[e.key] = performance.now(); });
+aInput.addEventListener('keyup', e => {
+  if (!authSession.start) authSession.start = performance.now();
+  const hold = aKD[e.key] ? Math.round(performance.now()-aKD[e.key]) : 80;
+  const prev = authSession.events.slice(-1)[0];
+  const flight = prev ? Math.max(0,Math.round((aKD[e.key]||performance.now())-prev.upTime)) : 0;
+  authSession.events.push({key:e.key,hold,flight,upTime:performance.now()});
+  updateAuthMetrics();
+  if (authSession.events.length > 5) computeScores();
+});
+aInput.addEventListener('input', e => {
+  const v = e.target.value;
+  updateDisplay(v,'a-disp');
+  document.getElementById('a-prog').textContent = Math.min(Math.round(v.length/TARGET.length*100),100)+'%';
+  if (v === TARGET) finalizeAuth();
+});
+
+function updateAuthMetrics() {
+  const ev = authSession.events;
+  if (!ev.length||!authSession.start) return;
+  const mins=(performance.now()-authSession.start)/60000;
+  const words=aInput.value.trim().split(/\s+/).length;
+  document.getElementById('a-wpm').textContent=Math.round(words/(mins||0.01));
+  if(ev.length>3){
+    const holds=ev.map(e=>e.hold);
+    const avg=holds.reduce((a,b)=>a+b)/holds.length;
+    const std=Math.sqrt(holds.map(h=>(h-avg)**2).reduce((a,b)=>a+b)/holds.length);
+    document.getElementById('a-var').textContent=Math.round(std);
+  }
+}
+
+// ─── ALGORITHMS ──────────────────────────────────────────
+
+function stats(arr) {
+  if (!arr.length) return { avg: 100, std: 40 };
+  const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+  const std = Math.sqrt(arr.map(v => (v - avg) ** 2).reduce((a, b) => a + b, 0) / arr.length) || 40;
+  return { avg, std };
+}
+
+// DTW brut sur valeurs réelles (ms), retourne distance moyenne par step
+function dtwRaw(s1, s2) {
+  if (!s1.length || !s2.length) return 9999;
+  const n = s1.length, m = s2.length;
+  const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(Infinity));
+  D[0][0] = 0;
+  for (let i = 1; i <= n; i++)
+    for (let j = 1; j <= m; j++)
+      D[i][j] = Math.abs(s1[i-1] - s2[j-1]) + Math.min(D[i-1][j], D[i][j-1], D[i-1][j-1]);
+  return D[n][m] / Math.max(n, m);
+}
+
+// ── Calcul du seuil adaptatif ──────────────────────────────
+// On mesure la distance DTW ENTRE les sessions d'enrôlement elles-mêmes
+// → c'est la variabilité naturelle de l'utilisateur.
+// Le seuil d'acceptation = cette variabilité × facteur de tolérance.
+function computeEnrolStats() {
+  const sessions = enrollSessions.map(s =>
+    s.filter(e => e.key.length === 1 || e.key === ' ').map(e => e.hold)
+  );
+  // distances inter-sessions
+  const dists = [];
+  for (let i = 0; i < sessions.length; i++)
+    for (let j = i + 1; j < sessions.length; j++)
+      dists.push(dtwRaw(sessions[i], sessions[j]));
+  const intraVar = dists.length ? dists.reduce((a, b) => a + b, 0) / dists.length : 30;
+  // seuil = variabilité interne × 2.5 (large marge), min 20ms, max 80ms
+  const threshold = Math.min(80, Math.max(20, intraVar * 2.5));
+  return { sessions, threshold, intraVar };
+}
+
+// ── Score DTW adaptatif ────────────────────────────────────
+function calcDTW(authH, authF) {
+  if (!authH.length) return 50;
+  const { sessions, threshold } = computeEnrolStats();
+  // Meilleure distance hold parmi les 3 sessions
+  let bestDistH = Infinity, bestDistF = Infinity;
+  sessions.forEach(rH => {
+    if (!rH.length) return;
+    const d = dtwRaw(authH, rH);
+    if (d < bestDistH) bestDistH = d;
+  });
+  // Flight times (optionnel, poids plus faible)
+  const sessF = enrollSessions.map(s =>
+    s.filter(e => e.key.length === 1 || e.key === ' ').map(e => e.flight)
+  );
+  sessF.forEach(rF => {
+    if (rF.length < 3) return;
+    const d = dtwRaw(authF, rF);
+    if (d < bestDistF) bestDistF = d;
+  });
+  // Convertir distance → score via seuil adaptatif
+  // dist=0 → 100%, dist=threshold → 65%, dist=threshold×2 → ~30%
+  const scoreH = Math.max(0, Math.min(100, 100 - (bestDistH / threshold) * 35));
+  const scoreF = bestDistF < Infinity
+    ? Math.max(0, Math.min(100, 100 - (bestDistF / (threshold * 1.5)) * 35))
+    : scoreH;
+  return scoreH * 0.65 + scoreF * 0.35;
+}
+
+// ── Score HMM adaptatif ────────────────────────────────────
+// Compare les stats de l'auth aux stats de CHAQUE session d'enrôlement
+// Le seuil de tolérance est calibré sur la variance inter-sessions
+function calcHMM(authEv) {
+  if (!authEv.length) return 50;
+  const aH = authEv.map(e => e.hold);
+  const aSt = stats(aH);
+  const refStats = enrollSessions.map(sess => {
+    const h = sess.filter(e => e.key.length === 1 || e.key === ' ').map(e => e.hold);
+    return stats(h);
+  });
+  // Variance naturelle entre les sessions d'enrôlement (tolérance)
+  const avgVals = refStats.map(s => s.avg);
+  const refAvgSt = stats(avgVals);
+  const tolerance = Math.max(refAvgSt.std * 2, 25); // tolérance = 2× écart entre sessions, min 25ms
+  // Meilleur score parmi les sessions
+  let best = 0;
+  refStats.forEach(rs => {
+    const avgDiff = Math.abs(aSt.avg - rs.avg);
+    // dist=0→100%, dist=tolerance→65%, linéaire au-delà
+    const s = Math.max(0, Math.min(100, 100 - (avgDiff / tolerance) * 35));
+    if (s > best) best = s;
+  });
+  return best;
+}
+
+// ── État HMM courant ──────────────────────────────────────
+function getHMMState(authEv) {
+  const aH = authEv.map(e => e.hold);
+  const avg = aH.length ? aH.reduce((a, b) => a + b, 0) / aH.length : 150;
+  return avg > 200 ? { state: 'lent', v: 20 }
+       : avg < 100 ? { state: 'rapide', v: 80 }
+       :             { state: 'normal', v: 50 };
+}
+
+function calcAllScores() {
+  const aEv = authSession.events.filter(e => e.key.length === 1 || e.key === ' ');
+  const aH = aEv.map(e => e.hold);
+  const aF = aEv.map(e => e.flight);
+
+  const dtwG  = calcDTW(aH, aF);
+  const hScore = calcHMM(aEv);
+  const fusion = Math.min(100, Math.round(dtwG * 0.6 + hScore * 0.4));
+
+  const { state, v: stateV } = getHMMState(aEv);
+
+  // Détail pour les barres
+  const { sessions, threshold } = computeEnrolStats();
+  let bestH = Infinity, bestF = Infinity;
+  sessions.forEach(rH => { const d = dtwRaw(aH, rH); if (d < bestH) bestH = d; });
+  enrollSessions.map(s => s.filter(e => e.key.length === 1 || e.key === ' ').map(e => e.flight))
+    .forEach(rF => { if (rF.length >= 3) { const d = dtwRaw(aF, rF); if (d < bestF) bestF = d; } });
+
+  const dtwH = Math.round(Math.max(0, Math.min(100, 100 - (bestH / threshold) * 35)));
+  const dtwF = bestF < Infinity
+    ? Math.round(Math.max(0, Math.min(100, 100 - (bestF / (threshold * 1.5)) * 35)))
+    : dtwH;
+
+  return {
+    dtwG: Math.round(dtwG), hScore: Math.round(hScore), fusion,
+    state, stateV, dtwH, dtwF
+  };
+}
+
+function computeScores() {
+  const { dtwG, hScore, fusion, state, stateV, dtwH, dtwF } = calcAllScores();
+  document.getElementById('score-card').style.display = 'block';
+  setBar('sb-dtw',  'sv-dtw',  dtwG,   'var(--blue)');
+  setBar('sb-hold', 'sv-hold', dtwH,   '#4a85d4');
+  setBar('sb-flt',  'sv-flt',  dtwF,   '#6a9fe0');
+  setBar('sb-hmm',  'sv-hmm',  hScore, 'var(--purple)');
+  document.getElementById('sb-state').style.cssText = `width:${stateV}%;background:var(--purple)`;
+  document.getElementById('sv-state').textContent = state;
+  const fColor = fusion >= 65 ? 'var(--green)' : fusion >= 45 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('fusion-bar').style.cssText = `width:${fusion}%;background:${fColor}`;
+  document.getElementById('fusion-val').textContent = fusion + '%';
+}
+
+function setBar(barId, valId, val, color) {
+  document.getElementById(barId).style.cssText = `width:${val}%;background:${color}`;
+  document.getElementById(valId).textContent = val + '%';
+}
+
+function finalizeAuth() {
+  if (!enrollDone) return;
+  const { dtwG, hScore, fusion } = calcAllScores();
+  const ok = fusion >= 65;
+  document.getElementById('a-result').innerHTML=`
+    <div class="result-box ${ok?'success':'danger'}">
+      <div class="result-title ${ok?'success':'danger'}">${ok?'✓ Authentification réussie':'✗ Accès refusé'}</div>
+      <div class="result-detail">Score de fusion : <strong>${fusion}%</strong> ${ok?'(≥ 65% — profil reconnu)':'(< 65% — frappe non correspondante)'}<br>DTW : ${dtwG}% · HMM : ${hScore}%</div>
+    </div>`;
+  // Reset seulement l'input et la session pour permettre un nouvel essai
+  // Les scores et le résultat restent visibles jusqu'au "Recommencer"
+  authSession = {events:[], start:null};
+  setTimeout(()=>{
+    aInput.value='';
+    updateDisplay('','a-disp');
+    document.getElementById('a-prog').textContent='0%';
+    document.getElementById('a-wpm').textContent='0';
+    document.getElementById('a-var').textContent='—';
+  }, 1200);
+}
+
+// ─── EXPLAIN VISUALS ─────────────────────────────────────
+function drawDTW() {
+  const c=document.getElementById('dtw-canvas');
+  c.width=c.offsetWidth||800;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const N=14,M=14;
+  const ref=[80,90,120,85,95,110,75,100,130,80,90,85,70,110];
+  const test=[85,95,115,90,100,105,80,110,125,85,95,80,75,115];
+  const D=Array.from({length:N+1},()=>new Array(M+1).fill(Infinity));
+  D[0][0]=0;
+  for(let i=1;i<=N;i++) for(let j=1;j<=M;j++){
+    D[i][j]=Math.abs(ref[i-1]-test[j-1])+Math.min(D[i-1][j],D[i][j-1],D[i-1][j-1]);
+  }
+  const maxV=Math.max(...D.slice(1).map(r=>Math.max(...r.slice(1))));
+  const cw=W/M,ch=H/N;
+  for(let i=0;i<N;i++) for(let j=0;j<M;j++){
+    const t=D[i+1][j+1]/maxV;
+    // Light theme: low cost = deep blue, high cost = light lavender
+    const r=Math.round(180 + t*60);
+    const g=Math.round(200 + t*40);
+    const b=Math.round(240 - t*60);
+    ctx.fillStyle=`rgb(${Math.round(t*120+100)},${Math.round(t*80+140)},${Math.round(255-t*100)})`;
+    ctx.fillRect(j*cw+1,i*ch+1,cw-2,ch-2);
+  }
+  // Backtrack optimal path
+  let pi=N,pj=M; const path=[[pi,pj]];
+  while(pi>1||pj>1){
+    const opts=[];
+    if(pi>1&&pj>1) opts.push([pi-1,pj-1,D[pi-1][pj-1]]);
+    if(pi>1) opts.push([pi-1,pj,D[pi-1][pj]]);
+    if(pj>1) opts.push([pi,pj-1,D[pi][pj-1]]);
+    opts.sort((a,b)=>a[2]-b[2]);
+    [pi,pj]=opts[0]; path.push([pi,pj]);
+  }
+  ctx.strokeStyle='rgba(255,94,109,0.9)'; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  path.forEach(([r,c2],idx)=>{ const x=(c2-0.5)*cw,y=(r-0.5)*ch; idx===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+}
+
+function drawHMM() {
+  const c=document.getElementById('hmm-canvas');
+  c.width=c.offsetWidth||800;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const R=38;
+  const states=[
+    {lbl:'Lent',   x:W*0.17,y:H*0.55, fill:'rgba(59,111,212,0.12)',  stroke:'#3b6fd4', tc:'#2952b3'},
+    {lbl:'Normal', x:W*0.5, y:H*0.55, fill:'rgba(124,92,191,0.12)', stroke:'#7c5cbf', tc:'#5e3fa3'},
+    {lbl:'Rapide', x:W*0.83,y:H*0.55, fill:'rgba(26,158,96,0.12)',   stroke:'#1a9e60', tc:'#137a48'}
+  ];
+  const arcs=[
+    {f:0,t:1,label:'0.40',off:-1},{f:1,t:0,label:'0.20',off:1},
+    {f:1,t:2,label:'0.35',off:-1},{f:2,t:1,label:'0.30',off:1},
+    {f:0,t:2,label:'0.05',curve:true},{f:2,t:0,label:'0.05',curve:true,top:true}
+  ];
+  ctx.font='11px JetBrains Mono';
+  arcs.forEach(a=>{
+    const s=states[a.f],e=states[a.t];
+    const dx=e.x-s.x,dy=e.y-s.y,len=Math.sqrt(dx*dx+dy*dy);
+    const ux=dx/len,uy=dy/len,off=(a.off||0)*14;
+    let sx=s.x+ux*R+(-uy)*off,sy=s.y+uy*R+(ux)*off;
+    let ex=e.x-ux*R+(-uy)*off,ey=e.y-uy*R+(ux)*off;
+    ctx.beginPath();
+    ctx.strokeStyle='rgba(59,100,180,0.4)'; ctx.lineWidth=1.2;
+    if(a.curve){
+      const mx=(sx+ex)/2,my=(sy+ey)/2-50*(a.top?-1:1);
+      ctx.moveTo(sx,sy); ctx.quadraticCurveTo(mx,my,ex,ey);
+      ctx.stroke();
+      const angle=Math.atan2(ey-my,ex-mx);
+      ctx.beginPath(); ctx.fillStyle='rgba(59,100,180,0.4)';
+      ctx.moveTo(ex,ey); ctx.lineTo(ex-8*Math.cos(angle-0.4),ey-8*Math.sin(angle-0.4));
+      ctx.lineTo(ex-8*Math.cos(angle+0.4),ey-8*Math.sin(angle+0.4));
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(41,82,179,0.8)';
+      ctx.fillText(a.label,mx-10,my);
+    } else {
+      ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
+      const angle=Math.atan2(ey-sy,ex-sx);
+      ctx.beginPath(); ctx.fillStyle='rgba(59,100,180,0.4)';
+      ctx.moveTo(ex,ey); ctx.lineTo(ex-8*Math.cos(angle-0.4),ey-8*Math.sin(angle-0.4));
+      ctx.lineTo(ex-8*Math.cos(angle+0.4),ey-8*Math.sin(angle+0.4));
+      ctx.closePath(); ctx.fill();
+      const mx=(sx+ex)/2,my=(sy+ey)/2+off*0.8;
+      ctx.fillStyle='rgba(41,82,179,0.8)';
+      ctx.fillText(a.label,mx-10,my-4);
+    }
+  });
+  states.forEach(s=>{
+    ctx.beginPath(); ctx.arc(s.x,s.y,R,0,Math.PI*2);
+    ctx.fillStyle=s.fill; ctx.fill();
+    ctx.strokeStyle=s.stroke; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle=s.tc; ctx.font='bold 13px JetBrains Mono';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(s.lbl,s.x,s.y);
+  });
+  ctx.fillStyle='rgba(41,82,179,0.6)'; ctx.font='10px JetBrains Mono'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('π = [0.2,  0.6,  0.2]',8,4);
+}
+
+// Draw explain visuals on load for tab 3
+window.addEventListener('load', () => { setTimeout(()=>{ drawDTW(); drawHMM(); },300); });
+window.addEventListener('resize', () => { drawEnrollChart(); if(!document.getElementById('panel-explain').classList.contains('active')) return; drawDTW(); drawHMM(); });
+</script>
+</body>
+</html>
