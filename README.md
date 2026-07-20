@@ -46,7 +46,7 @@ open index.html   # macOS
 **Option B — GitHub Pages (live demo link):**
 Once pushed, enable GitHub Pages (Settings → Pages → deploy from `main` branch, root folder) and the demo will be live at:
 ```
-https://YOUR-USERNAME.github.io/Keystroke-Biometric-Auth/
+https://hadil-005.github.io/Keystroke-Biometric-Auth/
 ```
 
 ## 🌲 Repository Structure
@@ -73,9 +73,9 @@ This is an **educational demo**, not a production-grade authentication system. K
 
 ## 👤 Author
 
-**[Your Name]**
+**[Hadil Labed]**
 
-- GitHub: [@your-username](https://github.com/your-username)
+- GitHub: [@hadil-005](https://github.com/hadil-005)
 
 ## 📄 License
 
